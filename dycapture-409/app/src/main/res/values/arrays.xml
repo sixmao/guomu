@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="xposed_scope">
+        <item>com.ss.android.ugc.aweme</item>
+        <!-- 模块自身：用于 self-hook 激活自检（MainActivity 判断是否已激活） -->
+        <item>com.payment.song.capturedebug</item>
+    </string-array>
+</resources>

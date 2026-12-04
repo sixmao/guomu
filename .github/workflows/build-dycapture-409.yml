@@ -35,10 +35,8 @@ jobs:
       - name: Locate Android SDK
         run: |
           echo "sdk root = $ANDROID_SDK_ROOT"
-          ls "$ANDROID_SDK_ROOT" || true
           SDKMANAGER=$(find "$ANDROID_SDK_ROOT" -name sdkmanager -type f | sort | tail -1)
           echo "SDKMANAGER=$SDKMANAGER" >> $GITHUB_ENV
-          echo "found: $SDKMANAGER"
           "$SDKMANAGER" --version || true
 
       - name: Install NDK 28.0.13004108, CMake and platform 34
@@ -46,7 +44,6 @@ jobs:
           set +e
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1
           "$SDKMANAGER" --install "ndk;28.0.13004108" "cmake;3.22.1" "platforms;android-34" "build-tools;34.0.0"
-          echo "exit=$?"
           ls "$ANDROID_SDK_ROOT/ndk" || true
 
       - name: Generate signing keystore
@@ -65,11 +62,15 @@ jobs:
             echo "SIGN_KEY_PASSWORD=android"
           } >> $GITHUB_ENV
 
-      - name: Create local.properties
-        run: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
-
-      - name: Grant gradlew execute
-        run: chmod +x ./gradlew
+      # 关键修复：仓库里的 gradlew 是 Windows CRLF（源码包原样拷贝），
+      # Linux 下 bash 报 "/bin/sh^M: bad interpreter"。统一转 LF 并补执行位。
+      - name: Fix CRLF line endings and permissions
+        run: |
+          sed -i 's/\r$//' gradlew gradlew.bat || true
+          find . -name "*.sh" -exec sed -i 's/\r$//' {} + 2>/dev/null || true
+          chmod +x gradlew
+          head -1 gradlew | od -c | head -2
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
 
       - name: Build release APK
         run: ./gradlew assembleRelease --stacktrace --no-daemon
@@ -101,5 +102,6 @@ jobs:
           path: |
             dycapture-409/app/build/reports/**
             dycapture-409/app/.cxx/**
+            dycapture-409/app/build/outputs/logs/**
           retention-days: 7
           if-no-files-found: ignore

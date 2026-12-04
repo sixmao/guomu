@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DyCapture 40.9</string>
+    <string name="promo">抖音 40.9.0 抓包模块（native 解钉 libttboringssl custom_verify）</string>
+    <string name="status_active">● 已激活</string>
+    <string name="status_inactive">● 未激活</string>
+    <string name="disclaimer">仅用于学习交流，若用于逆向破解，责任自行承担</string>
+</resources>
